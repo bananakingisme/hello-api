@@ -58,7 +58,7 @@ func handleGreet(logger *slog.Logger) http.HandlerFunc {
 			writeJSON(w, http.StatusInternalServerError, errorResponse{Error: "internal error"})
 			return
 		}
-		writeJSON(w, http.StatusOK, greetResponse{Message: msg})
+		writeJSON(w, http.StatusBadRequest, greetResponse{Message: msg})
 	}
 }
 
