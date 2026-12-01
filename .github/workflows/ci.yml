@@ -1,0 +1,52 @@
+# CI: runs on every pull request and on every push to main.
+#
+# This starter works as it is: it checks out the code, installs Go and runs the tests.
+# Exercises 3.1 to 3.7 in LESSON.md turn it into a production-grade pipeline.
+# Work through the TODOs in order and push after each one to watch the result.
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  # TODO (3.1): add a manual "Run workflow" button (workflow_dispatch)
+
+# TODO (3.1): least privilege. Give the GITHUB_TOKEN read-only access to the repo contents.
+
+# TODO (3.5): cancel the previous run of the same branch/PR when a new commit is pushed (concurrency).
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    # TODO (3.1): a timeout, so a hung test cannot burn 6 hours of runner time
+    # TODO (3.4): a matrix over Go versions [oldstable, stable], with fail-fast off,
+    #             and a job name that shows the version: "test (go stable)"
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: go.mod # TODO (3.4): use the matrix version instead
+
+      - name: go test
+        run: go test ./...
+        # TODO (3.3): run with the race detector and -count=1, write coverage.out
+
+      # TODO (3.3): a step that prints the total coverage and writes the
+      #             `go tool cover -func` table to $GITHUB_STEP_SUMMARY
+
+  # TODO (3.2): a "lint" job:
+  #   - go mod tidy -diff
+  #   - gofmt -l . must print nothing (fail with an ::error:: annotation otherwise)
+  #   - go vet ./...
+  #   - golangci/golangci-lint-action@v9 with a pinned version (v2.15.0, the same as `golangci-lint --version` locally)
+
+  # TODO (3.6): a "govulncheck" job:
+  #   go run golang.org/x/vuln/cmd/govulncheck@latest ./...
+
+  # TODO (5.1): a "docker build" job that builds the image without pushing,
+  #             with the GitHub Actions build cache (cache-from/cache-to: type=gha)
+
+  # TODO (3.7): a "ci-ok" job that needs every job above, runs even when they fail
+  #             (if: always()), and fails unless all of them succeeded.
+  #             This is the ONE check you will require in branch protection.

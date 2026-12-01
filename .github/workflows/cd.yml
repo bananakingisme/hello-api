@@ -1,0 +1,65 @@
+# CD: publish a container image on every merge to main,
+# and a GitHub Release (binaries + image) on every version tag (v1.2.3).
+#
+# Exercises 5.2 to 5.5 in LESSON.md. Everything uses the built-in GITHUB_TOKEN:
+# no secrets to create, nothing to pay for on a public repo.
+name: CD
+
+on:
+  push:
+    branches: [main]
+    # TODO (5.4): also run on tags that look like v1.2.3
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# TODO (5.2): a concurrency group that queues runs instead of cancelling them.
+#             Why is cancel-in-progress a bad idea for a publish workflow?
+
+env:
+  REGISTRY: ghcr.io
+  IMAGE_NAME: ghcr.io/${{ github.repository }}
+
+jobs:
+  image:
+    name: build and push image
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    # TODO (5.2): job permissions: contents read + packages write
+    # TODO (5.4): job outputs "digest" and "version" (from the build and meta steps)
+    steps:
+      - uses: actions/checkout@v7
+
+      # TODO (5.2): docker/setup-buildx-action@v4
+
+      # TODO (5.2): docker/login-action@v4 to ghcr.io
+      #   username: ${{ github.actor }}
+      #   password: ${{ secrets.GITHUB_TOKEN }}
+
+      # TODO (5.3): docker/metadata-action@v6 (id: meta) with tags:
+      #   type=edge,branch=main          -> :edge on main
+      #   type=semver,pattern={{version}} and {{major}}.{{minor}} and {{major}}
+      #   type=sha                        -> :sha-1a2b3c4
+
+      # TODO (5.2): docker/build-push-action@v7 (id: build)
+      #   platforms linux/amd64,linux/arm64, push: true,
+      #   tags/labels from the meta step,
+      #   build-args VERSION (meta version) and COMMIT (github.sha),
+      #   GitHub Actions cache
+
+      - name: placeholder
+        run: echo "TODO (5.2) replace me"
+
+  # TODO (5.5): a "release" job, only for tags (if: startsWith(github.ref, 'refs/tags/v')),
+  #   needs: image, permissions contents: write.
+  #   Steps: checkout, setup-go, go test, build binaries for
+  #   linux/amd64 linux/arm64 darwin/amd64 darwin/arm64 windows/amd64 into dist/,
+  #   sha256sum them into dist/checksums.txt, then:
+  #     gh release create "$TAG" dist/* --generate-notes --verify-tag
+  #   with GH_TOKEN: ${{ secrets.GITHUB_TOKEN }} in env.
+
+  # TODO (6, stretch): a "deploy-kind" job that needs: image, creates a kind cluster
+  #   (helm/kind-action@v1), creates a ghcr pull secret from GITHUB_TOKEN,
+  #   deploys deploy/k8s/ with the image pinned by digest, waits for the rollout
+  #   and curls /healthz through kubectl port-forward.

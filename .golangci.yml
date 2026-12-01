@@ -1,0 +1,30 @@
+# golangci-lint v2 configuration. Docs: https://golangci-lint.run/docs/configuration/
+version: "2"
+
+run:
+  timeout: 5m
+
+linters:
+  # "standard" = errcheck, govet, ineffassign, staticcheck, unused.
+  default: standard
+  enable:
+    - bodyclose     # HTTP response bodies are closed
+    - errorlint     # errors compared with errors.Is/As, wrapped with %w
+    - gosec         # common security mistakes
+    - misspell
+    - noctx         # HTTP requests without a context
+    - revive        # style (the successor of golint)
+    - unconvert     # needless type conversions
+    - usestdlibvars # http.MethodGet instead of "GET", etc.
+  exclusions:
+    presets:
+      - std-error-handling
+    rules:
+      # Tests may be a bit sloppier.
+      - path: _test\.go
+        linters: [gosec]
+
+formatters:
+  enable:
+    - gofmt
+    - goimports
